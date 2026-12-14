@@ -59,7 +59,9 @@ endpoint. The backend health check is available at
 
 ## Use the assistant
 
-Describe what you want in the chat. For example:
+Open the app and describe what you want in the chat. The welcome screen also
+offers quick-start suggestions for drafting an email or planning a meeting.
+For example:
 
 - “Write a follow-up email to alex@example.com about our proposal.”
 - “Save this email as a Gmail draft.”
@@ -67,12 +69,39 @@ Describe what you want in the chat. For example:
 - “Schedule a 30-minute project meeting with alex@example.com tomorrow
   afternoon.”
 
-The assistant can draft or revise email text, then guide you through saving or
-sending it. Review the email details and confirm before sending. For meeting
-requests, provide the title, attendee email addresses, date/time, and duration
-when known. The assistant checks calendar availability, schedules the event in
-a free slot, and coordinates the meeting email through the chat. It asks for
-missing essential details rather than inventing them.
+### Email and meeting workflow
+
+- The assistant drafts or revises the email in the conversation. Follow its
+  prompts to provide missing details.
+- After drafting, choose **SAVE**, **SEND EMAIL**, or both. Choosing neither
+  leaves the email unchanged.
+- For sending, the assistant asks whether to add CC and BCC recipients, then
+  requests and validates any addresses you choose to provide.
+- Before sending, review the confirmation card with the To, optional CC/BCC,
+  subject, and message body. Choose **Send**, **Update** to revise and review
+  again, or **Cancel**.
+- For a meeting, provide the title, attendee email addresses, date/time, and
+  duration when known. The assistant checks availability and schedules the
+  event in a free slot. It then asks you to review and confirm the meeting
+  email before sending it.
+- The chat reports send success only after Gmail confirms the send. The result
+  includes the recipient, optional CC/BCC, timestamp, and any failure reason
+  returned by the workflow.
+
+### Chat interface
+
+- **New conversation** closes the current WebSocket connection and clears the
+  conversation from the interface. Conversation state is held for the lifetime
+  of that connection.
+- The header shows whether the chat API is connected. A typing indicator
+  appears while the assistant is responding, and connection or request errors
+  are shown in the conversation.
+- Press **Enter** to send a message; press **Shift+Enter** to add a new line.
+- The chat layout adapts to narrow screens and includes keyboard focus and
+  screen-reader labels for its main controls.
+
+For more details about the Angular chat interface and its API behavior, see
+[frontend_ui/app/README.md](frontend_ui/app/README.md).
 
 ## Configuration
 

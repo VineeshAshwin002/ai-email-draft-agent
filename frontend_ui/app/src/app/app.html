@@ -1,0 +1,260 @@
+<main class="app-shell">
+  <aside class="sidebar" aria-label="Application navigation">
+    <a class="brand" href="/" aria-label="Email Assistant home">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none">
+          <path d="M4 6.75h16v10.5H4z" />
+          <path d="m4.75 7.5 7.25 5.75 7.25-5.75" />
+        </svg>
+      </span>
+      <span>Email Assistant</span>
+    </a>
+
+    <button class="new-chat" type="button" (click)="startNewChat()">
+      <span aria-hidden="true">+</span>
+      New conversation
+    </button>
+
+    <div class="sidebar-section">
+      <p class="section-label">WORKSPACE</p>
+      <div class="workspace-card">
+        <span class="workspace-icon" aria-hidden="true">✦</span>
+        <span>
+          <strong>Personal assistant</strong>
+          <small>Email &amp; calendar</small>
+        </span>
+        <span class="online-dot" aria-label="Online"></span>
+      </div>
+    </div>
+
+    <div class="sidebar-note">
+      <span class="note-icon" aria-hidden="true">↗</span>
+      <p>Draft thoughtful emails and coordinate meetings, all in one place.</p>
+    </div>
+
+    <div class="sidebar-footer">
+      <span class="avatar avatar-user">Y</span>
+      <span class="profile-copy">
+        <strong>Your workspace</strong>
+        <small>Private session</small>
+      </span>
+      <span class="footer-menu" aria-hidden="true">•••</span>
+    </div>
+  </aside>
+
+  <section class="chat-panel" aria-label="Email Assistant chat">
+    <header class="topbar">
+      <div class="mobile-brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none">
+            <path d="M4 6.75h16v10.5H4z" />
+            <path d="m4.75 7.5 7.25 5.75 7.25-5.75" />
+          </svg>
+        </span>
+        <span>Email Assistant</span>
+      </div>
+      <div class="connection-status" [class.disconnected]="!connected()">
+        <span class="status-dot"></span>
+        {{ connected() ? 'Connected' : 'Ready to connect' }}
+      </div>
+    </header>
+
+    <section
+      #messageList
+      class="conversation"
+      aria-label="Conversation history"
+      aria-live="polite"
+      aria-relevant="additions text"
+    >
+      @if (messages().length === 0) {
+        <div class="welcome">
+          <div class="welcome-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none">
+              <path d="M4 6.75h16v10.5H4z" />
+              <path d="m4.75 7.5 7.25 5.75 7.25-5.75" />
+              <path d="M17.5 3.5v4M15.5 5.5h4" />
+            </svg>
+          </div>
+          <p class="eyebrow">YOUR PERSONAL EMAIL ASSISTANT</p>
+          <h1>What can I help you with?</h1>
+          <p class="welcome-copy">
+            Write a polished email, plan a meeting, or take care of both in one conversation.
+          </p>
+          <div class="suggestions" aria-label="Suggested requests">
+            <button type="button" (click)="useSuggestion('Draft a clear, friendly follow-up email')">
+              <span aria-hidden="true">✉</span>
+              Draft an email
+              <span class="suggestion-arrow" aria-hidden="true">↗</span>
+            </button>
+            <button type="button" (click)="useSuggestion('Help me schedule a meeting and email the attendees')">
+              <span aria-hidden="true">◷</span>
+              Plan a meeting
+              <span class="suggestion-arrow" aria-hidden="true">↗</span>
+            </button>
+          </div>
+        </div>
+      }
+
+      <div class="message-list">
+        @for (message of messages(); track message.id) {
+          <article
+            class="message-row"
+            [class.user-row]="message.role === 'user'"
+            [class.assistant-row]="message.role === 'assistant'"
+          >
+            @if (message.role === 'assistant') {
+              <span class="avatar avatar-assistant" aria-hidden="true">✦</span>
+            }
+            <div class="message-content">
+              @if (message.role === 'assistant') {
+                <span class="message-author">Assistant</span>
+              }
+              <div class="message-bubble" [class.user-bubble]="message.role === 'user'">
+                @if (message.role === 'assistant') {
+                  <span [innerHTML]="formatAssistantMessage(message.content)"></span>
+                } @else {
+                  {{ message.content }}
+                }
+              </div>
+              @if (message.role === 'user') {
+                <span class="message-time">You</span>
+              }
+            </div>
+          </article>
+        }
+
+        @if (emailConfirmation(); as confirmation) {
+          <section class="email-confirmation" aria-label="Email confirmation">
+            <header class="email-confirmation-header">
+              <span class="confirmation-icon" aria-hidden="true">✉</span>
+              <div>
+                <p class="email-confirmation-eyebrow">READY TO SEND</p>
+                <h2>Review your email</h2>
+              </div>
+            </header>
+            <dl class="email-confirmation-details">
+              <div>
+                <dt>To</dt>
+                <dd>{{ confirmation.to }}</dd>
+              </div>
+              @if (confirmation.cc) {
+                <div>
+                  <dt>CC</dt>
+                  <dd>{{ confirmation.cc }}</dd>
+                </div>
+              }
+              @if (confirmation.bcc) {
+                <div>
+                  <dt>BCC</dt>
+                  <dd>{{ confirmation.bcc }}</dd>
+                </div>
+              }
+              <div>
+                <dt>Subject</dt>
+                <dd>{{ confirmation.subject }}</dd>
+              </div>
+            </dl>
+            <div class="email-confirmation-body">
+              <p class="email-confirmation-eyebrow">MESSAGE</p>
+              <div>{{ confirmation.body }}</div>
+            </div>
+            <div class="email-confirmation-actions">
+              <button
+                class="confirmation-button confirmation-send"
+                type="button"
+                (click)="submitEmailConfirmation('Send')"
+              >
+                Send
+              </button>
+              <button
+                class="confirmation-button confirmation-update"
+                type="button"
+                (click)="submitEmailConfirmation('Update')"
+              >
+                Update
+              </button>
+              <button
+                class="confirmation-button confirmation-cancel"
+                type="button"
+                (click)="submitEmailConfirmation('Cancel')"
+              >
+                Cancel
+              </button>
+            </div>
+          </section>
+        }
+
+        @if (actionOptions().length > 0) {
+          <section class="action-picker" aria-label="Choose email actions">
+            <p class="action-picker-title">Choose what to do with this email</p>
+            <div class="action-options">
+              @for (option of actionOptions(); track option) {
+                <label class="action-option">
+                  <input
+                    type="checkbox"
+                    [checked]="selectedActionOptions().includes(option)"
+                    (change)="toggleActionOption(option, $event)"
+                  >
+                  <span class="checkbox-mark" aria-hidden="true"></span>
+                  <span>{{ option }}</span>
+                </label>
+              }
+            </div>
+            <button class="action-submit" type="button" (click)="submitActionSelection()">
+              Continue
+              <span aria-hidden="true">→</span>
+            </button>
+          </section>
+        }
+
+        @if (busy() && !awaitingInput()) {
+          <div class="message-row assistant-row loading-row" aria-label="Assistant is responding">
+            <span class="avatar avatar-assistant" aria-hidden="true">✦</span>
+            <div class="message-content">
+              <span class="message-author">Assistant</span>
+              <div class="typing-indicator" role="status" aria-label="Thinking">
+                <span></span><span></span><span></span>
+              </div>
+            </div>
+          </div>
+        }
+      </div>
+    </section>
+
+    <footer class="composer-area">
+      <form class="composer" (submit)="sendMessage($event)">
+        <textarea
+          #messageInput
+          [value]="draft()"
+          (input)="updateDraft($event)"
+          (keydown)="handleKeydown($event)"
+          [disabled]="(busy() && !awaitingInput()) || actionOptions().length > 0 || !!emailConfirmation()"
+          [placeholder]="awaitingInput() ? 'Type your reply…' : 'Message your assistant…'"
+          aria-label="Message your assistant"
+          rows="1"
+        ></textarea>
+        <div class="composer-footer">
+          <span class="composer-hint">
+            @if (awaitingInput()) {
+              The assistant is waiting for your reply
+            } @else {
+              <kbd>Enter</kbd> to send <span class="hint-divider">·</span>
+              <kbd>Shift</kbd> + <kbd>Enter</kbd> for a new line
+            }
+          </span>
+          <button
+            class="send-button"
+            type="submit"
+            [disabled]="!draft().trim() || (busy() && !awaitingInput()) || !!emailConfirmation()"
+            aria-label="Send message"
+          >
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M5 12h14M13 6l6 6-6 6" />
+            </svg>
+          </button>
+        </div>
+      </form>
+      <p class="disclaimer">Please review important details before sending emails or creating events.</p>
+    </footer>
+  </section>
+</main>
